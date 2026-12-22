@@ -292,6 +292,10 @@ def hf_processor(name_or_path, **kwargs):
                 # Gemma4 uses standard 1D RoPE -> no get_rope_index to bind. Disable its strict
                 # per-image-token check (which Qwen's processor lacks).
                 processor.validate_inputs = lambda *args, **kwargs: None
+            case _ if getattr(processor, "uses_standard_position_ids", False) is True and not hasattr(
+                processor, "get_rope_index"
+            ):
+                return processor
             case _:
                 raise ValueError(f"Unsupported processor type: {processor.__class__.__name__}")
 
